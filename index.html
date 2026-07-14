@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D4AF37' stroke-width='2'%3E%3Cpath d='M6 3h12l4 6-10 12L2 9z'/%3E%3Cpath d='M11 3 8 9l4 12 4-12-3-6'/%3E%3Cpath d='M2 9h20'/%3E%3C/svg%3E" />
+  <title>Aurum Control - Gestión de Joyería</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Contenedor Principal de la App -->
+  <div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-title">Aurum Control</div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a class="sidebar-link active" data-tab="dashboard">
+          <i data-lucide="layout-dashboard" style="width: 14px; height: 14px; margin-right: 10px;"></i>
+          Dashboard
+        </a>
+        <a class="sidebar-link" data-tab="catalog">
+          <i data-lucide="gem" style="width: 14px; height: 14px; margin-right: 10px;"></i>
+          Catálogo
+        </a>
+        <a class="sidebar-link" data-tab="pos">
+          <i data-lucide="shopping-cart" style="width: 14px; height: 14px; margin-right: 10px;"></i>
+          Caja POS
+        </a>
+        <a class="sidebar-link" data-tab="branches">
+          <i data-lucide="store" style="width: 14px; height: 14px; margin-right: 10px;"></i>
+          Sucursales
+        </a>
+        <a class="sidebar-link" data-tab="history">
+          <i data-lucide="history" style="width: 14px; height: 14px; margin-right: 10px;"></i>
+          Historial
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sucursal-pill">
+          <span style="font-size: 8px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-2);">Sucursal Activa</span>
+          <span id="active-branch-sidebar-pill" style="font-size: 10px; font-weight: 600; color: var(--gold);">Matriz Centro</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="main-content">
+      
+      <!-- CABECERA -->
+      <header class="page-header">
+        <div class="page-title-section">
+          <h1 id="page-title">Panel de Control</h1>
+          <p id="page-subtitle">Métricas generales de la joyería</p>
+        </div>
+
+        <div class="header-actions">
+          <!-- Selector de Sucursal -->
+          <div class="header-filter-group">
+            <span class="header-filter-label">Sucursal:</span>
+            <select id="branch-selector" style="width: auto; padding: 5px 10px; font-size: 11px;">
+              <!-- Se poblará dinámicamente -->
+            </select>
+          </div>
+
+          <!-- Selector de Periodo (Sólo para Dashboard) -->
+          <div class="header-filter-group" id="period-selector-container">
+            <span class="header-filter-label">Periodo:</span>
+            <select id="period-selector" style="width: auto; padding: 5px 10px; font-size: 11px;">
+              <option value="week">Esta Semana</option>
+              <option value="month">Este Mes</option>
+              <option value="year">Este Año</option>
+              <option value="all">Todo el Historial</option>
+            </select>
+          </div>
+
+          <!-- Botón de Modo Oscuro -->
+          <button id="dark-mode-toggle" class="btn btn-secondary btn-icon-only" title="Cambiar tema">
+            <i data-lucide="sun" id="theme-icon-light" style="width: 14px; height: 14px;"></i>
+            <i data-lucide="moon" id="theme-icon-dark" style="width: 14px; height: 14px; display: none;"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- SECCIONES DE TABS -->
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard-content" class="tab-content">
+        <!-- KPI GRID -->
+        <div class="kpis-grid">
+          <div class="card kpi-card">
+            <span class="kpi-label">Ingresos Totales</span>
+            <span class="kpi-value" id="kpi-revenue">$0.00</span>
+            <span class="kpi-sub" id="kpi-revenue-sub">En el período seleccionado</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Artículos Vendidos</span>
+            <span class="kpi-value" id="kpi-sold">0</span>
+            <span class="kpi-sub" id="kpi-sold-sub">Total unidades vendidas</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Inventario Total</span>
+            <span class="kpi-value" id="kpi-stock">0</span>
+            <span class="kpi-sub" id="kpi-stock-sub">Unidades en stock</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Valor del Inventario</span>
+            <span class="kpi-value" id="kpi-inventory-val">$0.00</span>
+            <span class="kpi-sub">A precio de venta</span>
+          </div>
+          <div class="card kpi-card">
+            <span class="kpi-label">Alertas Activas</span>
+            <span class="kpi-value" id="kpi-alerts" style="color: var(--danger-text);">0</span>
+            <span class="kpi-sub">Artículos con bajo stock</span>
+          </div>
+        </div>
+
+        <div class="dash-row dash-row-2-3">
+          <!-- Gráfico de Ventas simulado -->
+          <div class="card chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h3 class="chart-card-title">Ventas Registradas</h3>
+                <p class="chart-card-sub">Resumen cronológico de facturación</p>
+              </div>
+            </div>
+            <!-- Histograma de ventas simple en CSS/HTML -->
+            <div class="sales-chart-container" style="height: 200px; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding-top: 20px;">
+              <!-- Se generará dinámicamente con barras CSS -->
+            </div>
+          </div>
+
+          <!-- Alertas de Stock -->
+          <div class="card" style="display: flex; flex-direction: column; overflow: hidden;">
+            <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+              <h3 style="font-family: var(--serif-display); font-size: 16px; font-style: italic;">Alertas de Stock Bajo</h3>
+              <span class="badge badge-danger" id="alert-count-badge">0 Alertas</span>
+            </div>
+            <div id="stock-alerts-list" style="overflow-y: auto; flex: 1; max-height: 180px;">
+              <!-- Alertas dinámicas -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Fila de distribución de inventario -->
+        <div class="dash-row dash-row-3-2">
+          <!-- Distribución de Inventario por Categoría -->
+          <div class="card">
+            <h3 style="font-family: var(--serif-display); font-size: 16px; font-style: italic; margin-bottom: 12px;">Distribución por Categorías</h3>
+            <div id="category-distribution-bars">
+              <!-- Barras dinámicas -->
+            </div>
+          </div>
+          <!-- Operaciones Recientes -->
+          <div class="card" style="display: flex; flex-direction: column;">
+            <h3 style="font-family: var(--serif-display); font-size: 16px; font-style: italic; margin-bottom: 12px;">Últimos Movimientos</h3>
+            <div style="overflow-x: auto; flex: 1;">
+              <table class="data-table" style="min-width: 100%;">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Producto</th>
+                    <th class="text-right">Cant.</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-movements-tbody">
+                  <!-- Movimientos dinámicos -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: CATALOG -->
+      <section id="tab-catalog-content" class="tab-content" style="display: none;">
+        <div class="content-split has-sidebar">
+          <div class="content-main">
+            <!-- Barra de Filtros y Búsqueda -->
+            <div class="table-container">
+              <div class="table-toolbar">
+                <div class="table-filters">
+                  <div class="table-search">
+                    <i data-lucide="search" class="table-search-icon" style="width: 14px; height: 14px;"></i>
+                    <input type="text" id="catalog-search" class="form-control" placeholder="Buscar por código, nombre o metal...">
+                  </div>
+                  <select id="catalog-category-filter" style="width: auto; max-width: 180px;">
+                    <option value="ALL">Todas las Categorías</option>
+                    <!-- Categorías dinámicas -->
+                  </select>
+                </div>
+                <div class="header-actions">
+                  <button id="btn-adjust-stock" class="btn btn-secondary">
+                    <i data-lucide="arrow-left-right" style="width: 12px; height: 12px;"></i>
+                    Ajustar Stock
+                  </button>
+                  <button id="btn-add-product" class="btn btn-primary">
+                    <i data-lucide="plus" style="width: 12px; height: 12px;"></i>
+                    Nuevo Producto
+                  </button>
+                </div>
+              </div>
+
+              <!-- Tabla de Productos -->
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Metal</th>
+                    <th>Peso</th>
+                    <th class="text-right">Costo</th>
+                    <th class="text-right">Precio Venta</th>
+                    <th class="text-right">Stock</th>
+                    <th style="width: 80px;">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-tbody">
+                  <!-- Productos dinámicos -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Panel de Detalle Derecho (Sticky) -->
+          <div class="content-sidebar">
+            <div class="card" id="product-detail-panel" style="display: none;">
+              <!-- Detalle de producto dinámico -->
+            </div>
+            <div class="card" id="no-product-selected" style="text-align: center; color: var(--text-2); padding: 40px 20px;">
+              <i data-lucide="info" style="width: 24px; height: 24px; color: var(--text-3); margin-bottom: 8px; margin-left: auto; margin-right: auto; display: block;"></i>
+              <p style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;">Selecciona un producto del catálogo para ver su ficha técnica e inventario detallado por sucursal.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: POS (Caja) -->
+      <section id="tab-pos-content" class="tab-content" style="display: none;">
+        <div class="pos-layout">
+          <!-- Panel Izquierdo: Productos -->
+          <div class="pos-products-panel">
+            <div class="table-container" style="border: none;">
+              <div class="table-toolbar" style="padding: 0 0 12px 0; border-bottom: none;">
+                <div class="table-filters">
+                  <div class="table-search" style="min-width: 150px;">
+                    <i data-lucide="search" class="table-search-icon" style="width: 14px; height: 14px;"></i>
+                    <input type="text" id="pos-search" class="form-control" placeholder="Buscar producto...">
+                  </div>
+                  <select id="pos-category-filter" style="width: auto;">
+                    <option value="ALL">Todos</option>
+                    <!-- Categorías dinámicas -->
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="pos-products-grid" id="pos-products-list">
+              <!-- Tarjetas de productos dinámicas -->
+            </div>
+          </div>
+
+          <!-- Panel Derecho: Carrito de Compras -->
+          <div class="pos-cart-panel">
+            <div class="pos-cart-header">
+              <h3>Carrito de Ventas</h3>
+              <button id="pos-clear-cart-btn" class="btn btn-ghost btn-sm" style="color: var(--danger);">Vaciar</button>
+            </div>
+            
+            <div class="pos-cart-items" id="pos-cart-items-container">
+              <!-- Elementos del carrito dinámicos -->
+            </div>
+
+            <div class="pos-cart-summary">
+              <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+                <div class="form-group">
+                  <label for="pos-customer">Nombre del Cliente</label>
+                  <input type="text" id="pos-customer" class="form-control" style="padding: 6px 10px;" value="Público General">
+                </div>
+                <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div class="form-group">
+                    <label for="pos-payment">Método de Pago</label>
+                    <select id="pos-payment" style="padding: 6px 10px;">
+                      <option value="Efectivo">Efectivo</option>
+                      <option value="Tarjeta">Tarjeta</option>
+                      <option value="Transferencia">Transferencia</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="pos-discount">Descuento (%)</label>
+                    <input type="number" id="pos-discount" class="form-control" style="padding: 6px 10px;" min="0" max="100" value="0">
+                  </div>
+                </div>
+              </div>
+
+              <div class="pos-summary-row">
+                <span>Subtotal</span>
+                <span id="pos-subtotal">$0.00</span>
+              </div>
+              <div class="pos-summary-row">
+                <span>Descuento Aplicado</span>
+                <span id="pos-discount-amount">-$0.00</span>
+              </div>
+              <div class="pos-summary-row">
+                <span>IVA (16%)</span>
+                <span id="pos-tax">$0.00</span>
+              </div>
+              <div class="pos-summary-row total">
+                <span>Total Facturado</span>
+                <span id="pos-total">$0.00</span>
+              </div>
+              <button id="pos-checkout-btn" class="btn btn-gold pos-checkout-btn">
+                <i data-lucide="shopping-cart" style="width: 12px; height: 12px;"></i>
+                Completar Venta
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: BRANCHES -->
+      <section id="tab-branches-content" class="tab-content" style="display: none;">
+        <div style="margin-bottom: 16px; display: flex; justify-content: flex-end;">
+          <button id="btn-add-branch" class="btn btn-primary">
+            <i data-lucide="plus" style="width: 12px; height: 12px;"></i>
+            Nueva Sucursal
+          </button>
+        </div>
+        <div class="categories-grid" id="branches-grid">
+          <!-- Tarjetas de sucursales dinámicas -->
+        </div>
+      </section>
+
+      <!-- TAB: HISTORY -->
+      <section id="tab-history-content" class="tab-content" style="display: none;">
+        <div class="table-container">
+          <div class="table-toolbar">
+            <div class="table-filters">
+              <div class="table-search">
+                <i data-lucide="search" class="table-search-icon" style="width: 14px; height: 14px;"></i>
+                <input type="text" id="history-search" class="form-control" placeholder="Buscar por producto, sucursal, folio o razón...">
+              </div>
+              <select id="history-type-filter" style="width: auto;">
+                <option value="ALL">Todos los Tipos</option>
+                <option value="Entrada">Entradas</option>
+                <option value="Salida">Salidas</option>
+                <option value="Traspaso">Traspasos</option>
+                <option value="Venta">Ventas</option>
+              </select>
+              <select id="history-branch-filter" style="width: auto;">
+                <option value="ALL">Todas las Sucursales</option>
+                <!-- Sucursales dinámicas -->
+              </select>
+            </div>
+          </div>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Fecha / Hora</th>
+                <th>Tipo</th>
+                <th>Código / Producto</th>
+                <th>Sucursal</th>
+                <th class="text-right">Cantidad</th>
+                <th>Detalles / Justificación</th>
+                <th>Usuario</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <!-- Logs dinámicos -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" style="position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none;">
+    <!-- Toasts dinámicos -->
+  </div>
+
+  <!-- MODAL: AGREGAR / EDITAR PRODUCTO -->
+  <div class="modal-overlay" id="product-modal" style="display: none;">
+    <div class="modal-surface" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3 id="product-modal-title">Agregar Nuevo Producto</h3>
+        <button class="btn btn-secondary btn-icon-only" onclick="closeModal('product-modal')">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+      <form id="product-form">
+        <div class="modal-body">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Código SKU *</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" name="code" id="form-product-code" class="form-control" placeholder="Ej: AN-OR18-001" required>
+              <button type="button" class="btn btn-secondary" id="btn-generate-sku">Generar SKU</button>
+            </div>
+            <span style="font-size: 11px; color: var(--text-2); margin-top: 4px;">Se genera automáticamente a partir de la Categoría y el Metal seleccionados.</span>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Nombre del Producto *</label>
+            <input type="text" name="name" id="form-product-name" class="form-control" placeholder="Ej: Anillo solitario diamante corte princesa" required>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Descripción</label>
+            <textarea name="description" id="form-product-description" rows="3" placeholder="Especificaciones, montura, gemas..."></textarea>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div class="form-group">
+              <label>Categoría *</label>
+              <select name="categoryId" id="form-product-category" required>
+                <option value="" disabled selected>Seleccione categoría...</option>
+                <!-- Categorías dinámicas -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Metal / Material *</label>
+              <select name="metal" id="form-product-metal" required>
+                <option value="Oro 18K Amarillo">Oro 18K Amarillo</option>
+                <option value="Oro 18K Blanco">Oro 18K Blanco</option>
+                <option value="Oro 14K Amarillo">Oro 14K Amarillo</option>
+                <option value="Oro 14K Blanco">Oro 14K Blanco</option>
+                <option value="Oro 14K Rosa">Oro 14K Rosa</option>
+                <option value="Plata Ley .925">Plata Ley .925</option>
+                <option value="Platino .950">Platino .950</option>
+                <option value="Acero Inoxidable">Acero Inoxidable</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div class="form-group">
+              <label>Peso (gramos) *</label>
+              <input type="number" name="weight" id="form-product-weight" class="form-control" step="0.01" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+              <label>Quilataje Gemas (Ct)</label>
+              <input type="number" name="carats" id="form-product-carats" class="form-control" step="0.01" placeholder="0.00" value="0">
+            </div>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div class="form-group">
+              <label>Costo de Compra *</label>
+              <div style="position: relative; display: flex; align-items: center;">
+                <span style="position: absolute; left: 10px; font-size: 12px; color: var(--text-2); font-weight: 500;">$</span>
+                <input type="number" name="buyPrice" id="form-product-buy" class="form-control" step="0.01" style="padding-left: 22px !important;" placeholder="0.00" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Precio de Venta *</label>
+              <div style="position: relative; display: flex; align-items: center;">
+                <span style="position: absolute; left: 10px; font-size: 12px; color: var(--text-2); font-weight: 500;">$</span>
+                <input type="number" name="sellPrice" id="form-product-sell" class="form-control" step="0.01" style="padding-left: 22px !important;" placeholder="0.00" required>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Stock Mínimo (Alerta de Stock Bajo) *</label>
+            <input type="number" name="lowStockAlert" id="form-product-alert" class="form-control" min="0" value="2" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('product-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR SUCURSAL -->
+  <div class="modal-overlay" id="branch-modal" style="display: none;">
+    <div class="modal-surface" style="max-width: 450px;">
+      <div class="modal-header">
+        <h3>Agregar Nueva Sucursal</h3>
+        <button class="btn btn-secondary btn-icon-only" onclick="closeModal('branch-modal')">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+      <form id="branch-form">
+        <div class="modal-body">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Nombre de la Sucursal *</label>
+            <input type="text" name="name" class="form-control" placeholder="Ej: Sucursal Oriente" required>
+          </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Dirección Física *</label>
+            <input type="text" name="address" class="form-control" placeholder="Ej: Av. Principal #456, Col. Centro" required>
+          </div>
+          <div class="form-group">
+            <label>Teléfono de Contacto</label>
+            <input type="text" name="phone" class="form-control" placeholder="Ej: 555-9876">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('branch-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Crear Sucursal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AJUSTAR STOCK (ENTRADA / SALIDA / TRASPASO) -->
+  <div class="modal-overlay" id="stock-modal" style="display: none;">
+    <div class="modal-surface" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="stock-modal-title">Ajustar Inventario (Movimiento)</h3>
+        <button class="btn btn-secondary btn-icon-only" onclick="closeModal('stock-modal')">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+      
+      <!-- Selectores de Tipo de Movimiento -->
+      <div style="padding: 12px 24px 0 24px; display: flex; gap: 8px;">
+        <button id="btn-type-adjustment" class="btn btn-sm btn-primary" style="flex: 1;">Entrada / Salida</button>
+        <button id="btn-type-transfer" class="btn btn-sm btn-secondary" style="flex: 1;">Traspaso</button>
+      </div>
+
+      <!-- Formulario de Entrada/Salida -->
+      <form id="adjustment-form">
+        <div class="modal-body">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Seleccionar Producto *</label>
+            <select name="productId" id="adj-product-select" required>
+              <option value="" disabled selected>Seleccione producto...</option>
+              <!-- Productos dinámicos -->
+            </select>
+          </div>
+          
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div class="form-group">
+              <label>Tipo de Ajuste *</label>
+              <select name="type" required>
+                <option value="Entrada">Entrada (Aumento)</option>
+                <option value="Salida">Salida (Disminución)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sucursal a Afectar *</label>
+              <select name="branchId" id="adj-branch-select" required>
+                <!-- Sucursales dinámicas -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Cantidad (unidades) *</label>
+            <input type="number" name="quantity" class="form-control" min="1" placeholder="Ej: 5" required>
+          </div>
+
+          <div class="form-group">
+            <label>Justificación o Razón *</label>
+            <input type="text" name="reason" class="form-control" placeholder="Ej: Inventario inicial / Ajuste por merma" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('stock-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Registrar Movimiento</button>
+        </div>
+      </form>
+
+      <!-- Formulario de Traspaso (Oculto al inicio) -->
+      <form id="transfer-form" style="display: none;">
+        <div class="modal-body">
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Seleccionar Producto *</label>
+            <select name="productId" id="trans-product-select" required>
+              <option value="" disabled selected>Seleccione producto...</option>
+              <!-- Productos dinámicos -->
+            </select>
+          </div>
+
+          <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+            <div class="form-group">
+              <label>Sucursal Origen *</label>
+              <select name="sourceBranchId" id="trans-source-branch-select" required>
+                <!-- Sucursales dinámicas -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sucursal Destino *</label>
+              <select name="targetBranchId" id="trans-target-branch-select" required>
+                <!-- Sucursales dinámicas -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label>Cantidad a Enviar *</label>
+            <input type="number" name="quantity" class="form-control" min="1" placeholder="Ej: 3" required>
+          </div>
+
+          <div class="form-group">
+            <label>Notas del Traspaso</label>
+            <input type="text" name="reason" class="form-control" placeholder="Ej: Reabastecimiento de sucursal por alta demanda">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('stock-modal')">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar Traspaso</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RECIBO / TICKET DE COMPRA -->
+  <div class="modal-overlay" id="receipt-modal" style="display: none;">
+    <div class="modal-surface" style="max-width: 380px;">
+      <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
+        <h3>Comprobante de Pago</h3>
+        <button class="btn btn-secondary btn-icon-only" onclick="closeModal('receipt-modal')">
+          <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+        </button>
+      </div>
+      <div class="modal-body" style="padding-top: 10px;">
+        <!-- Ficha de Recibo Térmico -->
+        <div class="receipt-box" style="padding: 20px; font-family: monospace; font-size: 11px; line-height: 1.5; border-radius: 4px;">
+          <div class="receipt-header" style="text-align: center; padding-bottom: 12px; margin-bottom: 12px;">
+            <h4 class="receipt-title" style="margin: 0 0 4px 0; font-size: 15px; font-weight: 700; color: #fff;">AURUM CONTROL</h4>
+            <p style="margin: 0; font-size: 10px; color: #8e8e93;">Glow & Elegance</p>
+            <p id="receipt-branch-name" style="margin: 3px 0 0 0; font-size: 10px; font-weight: 600; color: var(--gold);"></p>
+            <p id="receipt-branch-address" style="margin: 1px 0; font-size: 9px; color: #8e8e93;"></p>
+          </div>
+          
+          <div style="margin-bottom: 12px; display: flex; flex-direction: column; gap: 2px;">
+            <div><strong>Folio:</strong> <span id="receipt-id">V-1234567</span></div>
+            <div><strong>Fecha:</strong> <span id="receipt-date">14 Jul 2026, 15:00</span></div>
+            <div><strong>Cliente:</strong> <span id="receipt-customer">Público General</span></div>
+            <div><strong>Met. Pago:</strong> <span id="receipt-payment">Efectivo</span></div>
+          </div>
+
+          <table class="receipt-table" style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px;">
+            <thead>
+              <tr style="text-align: left;">
+                <th style="padding: 6px 0; font-weight: 600;">Concepto</th>
+                <th style="padding: 6px 0; text-align: center; font-weight: 600; width: 30px;">Cant.</th>
+                <th style="padding: 6px 0; text-align: right; font-weight: 600; width: 70px;">Total</th>
+              </tr>
+            </thead>
+            <tbody id="receipt-items-tbody">
+              <!-- Artículos del recibo -->
+            </tbody>
+          </table>
+
+          <div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px dashed #2c2c30; padding-top: 8px;">
+            <div style="display: flex; justify-content: space-between;">
+              <span>Subtotal</span>
+              <span id="receipt-subtotal">$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; color: #f87171;">
+              <span>Descuento</span>
+              <span id="receipt-discount">-$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span>IVA (16%)</span>
+              <span id="receipt-tax">$0.00</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #fff; border-top: 1px dashed #2c2c30; padding-top: 6px; margin-top: 2px;">
+              <span>TOTAL NETO</span>
+              <span id="receipt-total">$0.00</span>
+            </div>
+          </div>
+
+          <div class="receipt-footer" style="text-align: center; margin-top: 20px; padding-top: 12px; font-size: 9px; color: #55555c;">
+            <p style="margin: 0;">Gracias por adquirir su joyería en Aurum Control.</p>
+            <p style="margin: 2px 0 0 0;">Conserve este ticket para cualquier cambio o garantía.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="border-top: none;">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('receipt-modal')">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btn-print-receipt">
+          <i data-lucide="printer" style="width: 12px; height: 12px;"></i>
+          Imprimir Recibo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
